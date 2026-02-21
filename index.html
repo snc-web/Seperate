@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UID Filter Tool</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            padding: 32px;
+            width: 100%;
+            max-width: 720px;
+            transition: 0.3s;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        h1 span {
+            background: #334155;
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 400;
+            padding: 4px 12px;
+            border-radius: 40px;
+            -webkit-text-fill-color: white;
+            background: #1e293b;
+        }
+        .subtitle {
+            color: #475569;
+            margin-bottom: 24px;
+            border-left: 4px solid #8b5cf6;
+            padding-left: 16px;
+            font-size: 1.1rem;
+        }
+        .drop-area {
+            border: 3px dashed #cbd5e1;
+            border-radius: 24px;
+            padding: 36px 20px;
+            text-align: center;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 20px;
+        }
+        .drop-area:hover, .drop-area.dragover {
+            border-color: #8b5cf6;
+            background: #ede9fe;
+        }
+        .drop-icon {
+            font-size: 52px;
+            color: #94a3b8;
+            margin-bottom: 12px;
+        }
+        .file-info {
+            background: #f1f5f9;
+            border-radius: 20px;
+            padding: 18px;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .file-name {
+            font-weight: 600;
+            color: #0f172a;
+            word-break: break-all;
+            font-size: 1.1rem;
+        }
+        .file-size {
+            color: #64748b;
+            font-size: 0.9rem;
+            background: white;
+            padding: 4px 10px;
+            border-radius: 40px;
+        }
+        .badge {
+            background: #e0e7ff;
+            color: #4338ca;
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        .btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 6px -2px rgba(0,0,0,0.1);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+        }
+        .btn-primary:hover:not(:disabled) {
+            transform: scale(1.02);
+            box-shadow: 0 10px 20px -5px #8b5cf6;
+        }
+        .btn-secondary {
+            background: white;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+        .btn-secondary:hover:not(:disabled) {
+            background: #f1f5f9;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .status {
+            margin: 20px 0 15px;
+            padding: 16px 20px;
+            border-radius: 20px;
+            font-weight: 500;
+            display: none;
+            border-left: 5px solid;
+        }
+        .status.success {
+            background: #d1fae5;
+            border-left-color: #10b981;
+            color: #065f46;
+        }
+        .status.error {
+            background: #fee2e2;
+            border-left-color: #ef4444;
+            color: #991b1b;
+        }
+        .status.info {
+            background: #dbeafe;
+            border-left-color: #3b82f6;
+            color: #1e40af;
+        }
+        .preview-card {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.02), 0 8px 20px -8px #cbd5e1;
+            margin-top: 20px;
+            border: 1px solid #e2e8f0;
+        }
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .preview-header h3 {
+            color: #1e293b;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        .preview-content {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 16px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+            border: 1px solid #e2e8f0;
+            color: #0f172a;
+        }
+        .action-links {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+            align-items: center;
+        }
+        .download-btn, .copy-btn {
+            background: none;
+            border: none;
+            color: #3b82f6;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 40px;
+            transition: 0.2s;
+            font-size: 1rem;
+        }
+        .download-btn:hover, .copy-btn:hover {
+            background: #dbeafe;
+            text-decoration: none;
+        }
+        .download-btn {
+            background: #eef2ff;
+            color: #4f46e5;
+        }
+        .copy-btn {
+            background: #f1f5f9;
+            color: #334155;
+        }
+        hr {
+            border: none;
+            border-top: 2px dashed #cbd5e1;
+            margin: 16px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🔢 UID Filter <span>result.txt</span></h1>
+        <div class="subtitle">
+            Keep only lines where UID's first 5 digits are between <strong>10000 and 10007</strong>
+        </div>
+
+        <!-- Drop zone -->
+        <div class="drop-area" id="dropArea">
+            <div class="drop-icon">📂</div>
+            <p style="font-size: 1.2rem; margin-bottom: 6px;">Drag & drop your file here</p>
+            <p style="color: #64748b;">or <strong style="color:#3b82f6;">click to browse</strong></p>
+            <p style="color: #94a3b8; font-size: 0.85rem; margin-top: 12px;">Supports .txt, .csv (pipe-separated)</p>
+            <input type="file" id="fileInput" accept=".txt,.csv,text/plain" style="display: none;">
+        </div>
+
+        <!-- File info panel (hidden until file selected) -->
+        <div class="file-info" id="fileInfo" style="display: none;">
+            <div style="overflow: hidden;">
+                <div class="file-name" id="fileName"></div>
+                <div style="display: flex; gap: 8px; margin-top: 6px;">
+                    <span class="file-size" id="fileSize"></span>
+                    <span class="badge" id="lineCount"></span>
+                </div>
+            </div>
+            <button class="btn-secondary" id="resetBtn" style="padding: 8px 20px;">✕ Clear</button>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="btn-group">
+            <button class="btn btn-primary" id="processBtn" disabled>
+                <span>⚙️</span> Process & Download result.txt
+            </button>
+        </div>
+
+        <!-- Status message -->
+        <div class="status" id="status"></div>
+
+        <!-- Preview and download section (shown only after processing) -->
+        <div class="preview-card" id="previewSection" style="display: none;">
+            <div class="preview-header">
+                <h3>📋 Preview (first 5 lines)</h3>
+                <span class="badge" id="matchCount"></span>
+            </div>
+            <div class="preview-content" id="previewContent">—</div>
+
+            <hr>
+
+            <div class="action-links">
+                <button class="download-btn" id="manualDownloadBtn">
+                    ⬇️ Download result.txt
+                </button>
+                <button class="copy-btn" id="copyBtn">
+                    📋 Copy to clipboard
+                </button>
+            </div>
+            <p style="color: #64748b; font-size: 0.9rem; margin-top: 12px;">
+                If automatic download doesn't start, use the button above.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // DOM elements
+            const dropArea = document.getElementById('dropArea');
+            const fileInput = document.getElementById('fileInput');
+            const fileInfoDiv = document.getElementById('fileInfo');
+            const fileNameSpan = document.getElementById('fileName');
+            const fileSizeSpan = document.getElementById('fileSize');
+            const lineCountSpan = document.getElementById('lineCount');
+            const processBtn = document.getElementById('processBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const statusDiv = document.getElementById('status');
+            const previewSection = document.getElementById('previewSection');
+            const previewContent = document.getElementById('previewContent');
+            const matchCountSpan = document.getElementById('matchCount');
+            const manualDownloadBtn = document.getElementById('manualDownloadBtn');
+            const copyBtn = document.getElementById('copyBtn');
+
+            // State
+            let uploadedFile = null;
+            let filteredLines = [];
+            let originalLinesCount = 0;
+
+            // Helper: show status message
+            function showStatus(message, type = 'info') {
+                statusDiv.textContent = message;
+                statusDiv.className = 'status ' + type;
+                statusDiv.style.display = 'block';
+                setTimeout(() => {
+                    if (statusDiv.style.display === 'block') {
+                        statusDiv.style.opacity = '0.9';
+                    }
+                }, 4000);
+            }
+
+            // Helper: hide status
+            function hideStatus() {
+                statusDiv.style.display = 'none';
+            }
+
+            // Reset UI
+            function resetUI() {
+                uploadedFile = null;
+                fileInput.value = '';
+                fileInfoDiv.style.display = 'none';
+                processBtn.disabled = true;
+                resetBtn.disabled = true;  // will be re-enabled when file selected
+                previewSection.style.display = 'none';
+                filteredLines = [];
+                hideStatus();
+            }
+
+            // Handle selected file
+            function handleFile(file) {
+                if (!file) return;
+                uploadedFile = file;
+                fileNameSpan.textContent = file.name;
+                fileSizeSpan.textContent = (file.size / 1024).toFixed(2) + ' KB';
+                fileInfoDiv.style.display = 'flex';
+                processBtn.disabled = false;
+                resetBtn.disabled = false;
+
+                // Count lines (rough preview)
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const content = e.target.result;
+                    const lines = content.split(/\r?\n/).filter(l => l.trim() !== '');
+                    originalLinesCount = lines.length;
+                    lineCountSpan.textContent = originalLinesCount + ' total lines';
+                };
+                reader.readAsText(file);
+            }
+
+            // Process file and filter
+            function processFile() {
+                if (!uploadedFile) {
+                    showStatus('No file selected.', 'error');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const content = e.target.result;
+                        const lines = content.split(/\r?\n/);
+                        filteredLines = [];
+                        const lower = 10000;
+                        const upper = 10007;
+
+                        lines.forEach((line, idx) => {
+                            const trimmed = line.trim();
+                            if (trimmed === '' || trimmed.startsWith('#')) return;
+
+                            const parts = trimmed.split('|');
+                            if (parts.length < 2) {
+                                console.warn(`Line ${idx+1}: no pipe separator, skipped`);
+                                return;
+                            }
+
+                            const uidStr = parts[0].trim();
+                            // Take first 5 characters (or less if uid is shorter)
+                            const firstFive = uidStr.slice(0, 5);
+                            const uidPrefix = Number(firstFive);
+
+                            if (!isNaN(uidPrefix) && Number.isInteger(uidPrefix) &&
+                                uidPrefix >= lower && uidPrefix <= upper) {
+                                filteredLines.push(trimmed);
+                            }
+                        });
+
+                        if (filteredLines.length === 0) {
+                            showStatus('No lines match the range 10000–10007.', 'error');
+                            previewSection.style.display = 'none';
+                            return;
+                        }
+
+                        // Show preview section
+                        previewSection.style.display = 'block';
+                        matchCountSpan.textContent = filteredLines.length + ' matches';
+
+                        // Preview first 5 lines
+                        const previewLines = filteredLines.slice(0, 5);
+                        previewContent.textContent = previewLines.join('\n') + (filteredLines.length > 5 ? '\n...' : '');
+
+                        // Trigger automatic download (result.txt)
+                        downloadResult(filteredLines);
+
+                        showStatus(`✅ Found ${filteredLines.length} matching lines. Downloading result.txt ...`, 'success');
+                    } catch (err) {
+                        console.error(err);
+                        showStatus('Processing error: ' + err.message, 'error');
+                    }
+                };
+                reader.readAsText(uploadedFile);
+            }
+
+            // Download function (creates result.txt)
+            function downloadResult(linesArray) {
+                if (!linesArray || linesArray.length === 0) return;
+                const content = linesArray.join('\n');
+                const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'result.txt';          // <-- exactly result.txt
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            // Copy to clipboard
+            function copyToClipboard() {
+                if (filteredLines.length === 0) return;
+                const content = filteredLines.join('\n');
+                navigator.clipboard.writeText(content).then(() => {
+                    showStatus('Copied to clipboard!', 'success');
+                }).catch(() => {
+                    showStatus('Copy failed, try manual selection.', 'error');
+                });
+            }
+
+            // --- Event listeners ---
+            // Drag & drop
+            dropArea.addEventListener('click', (e) => {
+                if (e.target === dropArea || e.target.classList.contains('drop-icon')) {
+                    fileInput.click();
+                }
+            });
+            dropArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropArea.classList.add('dragover');
+            });
+            dropArea.addEventListener('dragleave', () => {
+                dropArea.classList.remove('dragover');
+            });
+            dropArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropArea.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) handleFile(files[0]);
+            });
+
+            // File input change
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) handleFile(e.target.files[0]);
+            });
+
+            // Process button
+            processBtn.addEventListener('click', processFile);
+
+            // Reset button
+            resetBtn.addEventListener('click', resetUI);
+
+            // Manual download button
+            manualDownloadBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (filteredLines.length > 0) {
+                    downloadResult(filteredLines);
+                } else {
+                    showStatus('No data to download. Process a file first.', 'error');
+                }
+            });
+
+            // Copy button
+            copyBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                copyToClipboard();
+            });
+
+            // Initially disable reset (no file)
+            resetBtn.disabled = true;
+        })();
+    </script>
+</body>
+</html>
